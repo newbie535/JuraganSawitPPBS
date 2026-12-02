@@ -19,18 +19,26 @@ public class MejaDAO {
     /** Satu reservasi dianggap memakai meja selama 2 jam. */
     public static final int DURASI_DETIK = 2 * 60 * 60;
 
+    /**
+     * true  = satu jenis meja (Meja Bundar / Meja Panjang / Gazebo) langsung tidak bisa dipilih
+     *         kalau sudah ada satu meja dari jenis itu yang dipesan di tanggal & jam tersebut.
+     * false = hanya meja yang bersangkutan (mis. MB01) yang terkunci.
+     */
+    public static final boolean BLOKIR_PER_JENIS = true;
+
     // Meja bentrok jika ada reservasi aktif di tanggal yang sama
     // dengan selisih jam kurang dari DURASI_DETIK.
     private static final String CEK_BENTROK =
-            "NOT EXISTS (SELECT 1 FROM reservasi r "
-            + "WHERE r.id_meja = m.id_meja AND r.tanggal = ? "
+            "NOT EXISTS (SELECT 1 FROM reservasi r JOIN meja mr ON mr.id_meja = r.id_meja "
+            + "WHERE " + (BLOKIR_PER_JENIS ? "mr.jenis_meja = m.jenis_meja" : "r.id_meja = m.id_meja")
+            + " AND r.tanggal = ? "
             + "AND r.status IN ('Menunggu','Dikonfirmasi') "
             + "AND ABS(TIME_TO_SEC(r.jam) - TIME_TO_SEC(?)) < " + DURASI_DETIK + ")";
 
     /** Meja aktif yang muat untuk jumlah tamu dan kosong pada tanggal & jam tersebut. */
     public List<Meja> findAvailable(LocalDate tanggal, LocalTime jam, int jumlahTamu)
             throws SQLException {
-        String sql = "SELECT m.id_meja, m.nomor_meja, m.kapasitas, m.area FROM meja m "
+        String sql = "SELECT m.id_meja, m.nomor_meja, m.kapasitas, m.jenis_meja FROM meja m "
                 + "WHERE m.status = 'Aktif' AND m.kapasitas >= ? AND " + CEK_BENTROK
                 + " ORDER BY m.kapasitas, m.nomor_meja";
         List<Meja> list = new ArrayList<>();
@@ -68,7 +76,7 @@ public class MejaDAO {
     private static final int ERR_FK = 1451;
 
     public List<MejaAdmin> findAllAdmin() throws SQLException {
-        String sql = "SELECT id_meja, nomor_meja, kapasitas, area, status FROM meja "
+        String sql = "SELECT id_meja, nomor_meja, kapasitas, jenis_meja, status FROM meja "
                 + "ORDER BY LENGTH(nomor_meja), nomor_meja";
         List<MejaAdmin> list = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
@@ -83,15 +91,15 @@ public class MejaDAO {
     }
 
     /** @throws IllegalStateException jika nomor meja sudah ada */
-    public void insert(int adminId, String nomor, int kapasitas, String area) throws SQLException {
+    public void insert(int adminId, String nomor, int kapasitas, String jenis) throws SQLException {
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
                 try (PreparedStatement ps = c.prepareStatement(
-                        "INSERT INTO meja (nomor_meja, kapasitas, area, status) VALUES (?, ?, ?, 'Aktif')")) {
+                        "INSERT INTO meja (nomor_meja, kapasitas, jenis_meja, status) VALUES (?, ?, ?, 'Aktif')")) {
                     ps.setString(1, nomor);
                     ps.setInt(2, kapasitas);
-                    ps.setString(3, area);
+                    ps.setString(3, jenis);
                     ps.executeUpdate();
                 } catch (SQLException ex) {
                     throw terjemahkan(ex, nomor);
@@ -106,15 +114,15 @@ public class MejaDAO {
     }
 
     /** Update juga mengaktifkan kembali meja yang tadinya 'Nonaktif'. */
-    public void update(int adminId, int id, String nomor, int kapasitas, String area) throws SQLException {
+    public void update(int adminId, int id, String nomor, int kapasitas, String jenis) throws SQLException {
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
                 try (PreparedStatement ps = c.prepareStatement(
-                        "UPDATE meja SET nomor_meja = ?, kapasitas = ?, area = ?, status = 'Aktif' WHERE id_meja = ?")) {
+                        "UPDATE meja SET nomor_meja = ?, kapasitas = ?, jenis_meja = ?, status = 'Aktif' WHERE id_meja = ?")) {
                     ps.setString(1, nomor);
                     ps.setInt(2, kapasitas);
-                    ps.setString(3, area);
+                    ps.setString(3, jenis);
                     ps.setInt(4, id);
                     ps.executeUpdate();
                 } catch (SQLException ex) {

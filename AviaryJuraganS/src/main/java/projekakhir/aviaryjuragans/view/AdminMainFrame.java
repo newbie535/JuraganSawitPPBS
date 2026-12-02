@@ -331,7 +331,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
 
         jComboBox4.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        jLabel8.setText("Area Meja");
+        jLabel8.setText("Jenis Meja");
 
         jButton8.setText("Simpan");
 
@@ -725,7 +725,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
 
     private static final String[] STATUS_MENU = {"Tersedia", "Habis"};
     private static final String[] STATUS_ORDER = {"Menunggu", "Dikonfirmasi", "Selesai", "Dibatalkan"};
-    private static final String[] AREA_DEFAULT = {"Indoor", "Outdoor", "VIP"};
+    private static final String[] JENIS_DEFAULT = {"Meja Bundar", "Meja Panjang", "Gazebo"};
     private static final int TAB_ORDER = 2;
     private static final int TAB_LAPORAN = 3;
     private static final int BATAS_LOG = 200;
@@ -746,7 +746,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
     // ---- alias komponen: Management Meja ----
     private JTextField txtNomorMeja;            // jTextField4
     private JSpinner spnKapasitas;              // jSpinner1
-    private JComboBox<String> cmbAreaMeja;      // jComboBox4
+    private JComboBox<String> cmbJenisMeja;      // jComboBox4
     private JButton btnSimpanMeja;              // jButton8
     private JButton btnUpdateMeja;              // jButton9
     private JButton btnHapusMeja;               // jButton10
@@ -785,7 +785,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
 
         txtNomorMeja = jTextField4;
         spnKapasitas = jSpinner1;
-        cmbAreaMeja = jComboBox4;
+        cmbJenisMeja = jComboBox4;
         btnSimpanMeja = jButton8;
         btnUpdateMeja = jButton9;
         btnHapusMeja = jButton10;
@@ -818,13 +818,13 @@ public class AdminMainFrame extends javax.swing.JFrame {
         cmbStatusMenu.setModel(new DefaultComboBoxModel<>(STATUS_MENU));
         cmbStatusOrder.setModel(new DefaultComboBoxModel<>(STATUS_ORDER));
         cmbKategoriMenu.setModel(new DefaultComboBoxModel<>());
-        cmbAreaMeja.setModel(new DefaultComboBoxModel<>(AREA_DEFAULT));
-        cmbAreaMeja.setEditable(true);
+        cmbJenisMeja.setModel(new DefaultComboBoxModel<>(JENIS_DEFAULT));
+        cmbJenisMeja.setEditable(true);
         spnKapasitas.setModel(new SpinnerNumberModel(2, 1, 50, 1));
 
         // ---- tabel ----
         tblMenu.setModel(buatModel("Menu", "Kategori", "Harga", "Status"));
-        tblMeja.setModel(buatModel("Nomor", "Kapasitas", "Area", "Status"));
+        tblMeja.setModel(buatModel("Nomor", "Kapasitas", "Jenis", "Status"));
         tblOrder.setModel(buatModel("Kode", "Tanggal", "Jam", "Customer", "Meja", "Tamu", "Total", "Status"));
         tblTransaksi.setModel(buatModel("Kode", "Tanggal", "Customer", "Meja", "Total"));
         tblLog.setModel(buatModel("Waktu", "User", "Aktivitas"));
@@ -1118,7 +1118,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
     //  C3. MANAGEMENT MEJA  (milik Orang 3)
     // =====================================================================
 
-    private record InputMeja(String nomor, int kapasitas, String area) {
+    private record InputMeja(String nomor, int kapasitas, String jenis) {
     }
 
     private void loadMeja() throws SQLException {
@@ -1126,23 +1126,23 @@ public class AdminMainFrame extends javax.swing.JFrame {
         DefaultTableModel m = (DefaultTableModel) tblMeja.getModel();
         m.setRowCount(0);
         for (MejaAdmin mj : mejaList) {
-            m.addRow(new Object[]{mj.nomor(), mj.kapasitas(), mj.area(), mj.status()});
+            m.addRow(new Object[]{mj.nomor(), mj.kapasitas(), mj.jenis(), mj.status()});
         }
-        muatAreaMeja();
+        muatJenisMeja();
     }
 
-    /** Area bawaan + area yang sudah dipakai di data; admin tetap boleh mengetik area baru. */
-    private void muatAreaMeja() {
-        Object dipilih = cmbAreaMeja.getSelectedItem();
-        Set<String> areas = new LinkedHashSet<>(List.of(AREA_DEFAULT));
+    /** Jenis bawaan + jenis yang sudah dipakai di data; admin tetap boleh mengetik jenis baru. */
+    private void muatJenisMeja() {
+        Object dipilih = cmbJenisMeja.getSelectedItem();
+        Set<String> jenisSet = new LinkedHashSet<>(List.of(JENIS_DEFAULT));
         for (MejaAdmin mj : mejaList) {
-            if (mj.area() != null && !mj.area().isBlank()) {
-                areas.add(mj.area());
+            if (mj.jenis() != null && !mj.jenis().isBlank()) {
+                jenisSet.add(mj.jenis());
             }
         }
-        cmbAreaMeja.setModel(new DefaultComboBoxModel<>(areas.toArray(new String[0])));
+        cmbJenisMeja.setModel(new DefaultComboBoxModel<>(jenisSet.toArray(new String[0])));
         if (dipilih != null && !dipilih.toString().isBlank()) {
-            cmbAreaMeja.setSelectedItem(dipilih);
+            cmbJenisMeja.setSelectedItem(dipilih);
         }
     }
 
@@ -1154,14 +1154,14 @@ public class AdminMainFrame extends javax.swing.JFrame {
         MejaAdmin m = mejaList.get(row);
         txtNomorMeja.setText(m.nomor());
         spnKapasitas.setValue(m.kapasitas());
-        cmbAreaMeja.setSelectedItem(m.area());
+        cmbJenisMeja.setSelectedItem(m.jenis());
     }
 
     private void clearFormMeja() {
         tblMeja.clearSelection();
         txtNomorMeja.setText("");
         spnKapasitas.setValue(2);
-        cmbAreaMeja.setSelectedIndex(0);
+        cmbJenisMeja.setSelectedIndex(0);
         txtNomorMeja.requestFocusInWindow();
     }
 
@@ -1172,13 +1172,13 @@ public class AdminMainFrame extends javax.swing.JFrame {
             txtNomorMeja.requestFocusInWindow();
             return null;
         }
-        Object areaObj = cmbAreaMeja.getSelectedItem();
-        String area = areaObj == null ? "" : areaObj.toString().trim();
-        if (area.isEmpty()) {
-            peringatan("Area meja wajib diisi.");
+        Object jenisObj = cmbJenisMeja.getSelectedItem();
+        String jenis = jenisObj == null ? "" : jenisObj.toString().trim();
+        if (jenis.isEmpty()) {
+            peringatan("Jenis meja wajib diisi.");
             return null;
         }
-        return new InputMeja(nomor, ((Number) spnKapasitas.getValue()).intValue(), area);
+        return new InputMeja(nomor, ((Number) spnKapasitas.getValue()).intValue(), jenis);
     }
 
     private void simpanMeja() {
@@ -1187,7 +1187,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
             return;
         }
         try {
-            mejaDAO.insert(currentUser.id(), in.nomor(), in.kapasitas(), in.area());
+            mejaDAO.insert(currentUser.id(), in.nomor(), in.kapasitas(), in.jenis());
             clearFormMeja();
             loadMeja();
             info("Meja " + in.nomor() + " berhasil ditambahkan.");
@@ -1211,7 +1211,7 @@ public class AdminMainFrame extends javax.swing.JFrame {
         }
         MejaAdmin lama = mejaList.get(row);
         try {
-            mejaDAO.update(currentUser.id(), lama.id(), in.nomor(), in.kapasitas(), in.area());
+            mejaDAO.update(currentUser.id(), lama.id(), in.nomor(), in.kapasitas(), in.jenis());
             loadMeja();
             info("Meja " + in.nomor() + " berhasil diperbarui"
                     + ("Nonaktif".equals(lama.status()) ? " dan diaktifkan kembali." : "."));

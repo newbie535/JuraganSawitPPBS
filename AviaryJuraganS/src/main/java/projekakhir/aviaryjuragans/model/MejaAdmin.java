@@ -8,5 +8,5 @@ package projekakhir.aviaryjuragans.model;
  *
  * @author RafaAcer
  */
-public record MejaAdmin(int id, String nomor, int kapasitas, String area, String status) {
+public record MejaAdmin(int id, String nomor, int kapasitas, String jenis, String status) {
 }

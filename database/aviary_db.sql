@@ -64,9 +64,9 @@ CREATE TABLE menu (
 -- ---------------------------------------------------------------------
 CREATE TABLE meja (
     id_meja    INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nomor_meja VARCHAR(10)  NOT NULL,
+    nomor_meja VARCHAR(10) NOT NULL,
+    jenis_meja VARCHAR(30) NOT NULL,
     kapasitas  TINYINT UNSIGNED NOT NULL,
-    area       VARCHAR(30)  NOT NULL,                  -- Indoor / Outdoor / VIP
     status     ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
     PRIMARY KEY (id_meja),
     UNIQUE KEY uq_meja_nomor (nomor_meja)
@@ -144,28 +144,102 @@ INSERT INTO users (nama_lengkap, no_hp, username, password, role) VALUES
     ('Customer Demo',  '081200000002', 'customer1', SHA2('customer123', 256), 'customer');
 
 INSERT INTO kategori_menu (nama_kategori) VALUES
-    ('Makanan'), ('Minuman'), ('Snack'), ('Dessert');
+    ('Coffee Based'), ('Milk Based'), ('Tea Based'), ('Meals'), ('Snack'), ('Dimsum'), ('Others');
 
 INSERT INTO menu (id_kategori, nama_menu, harga, status) VALUES
-    (1, 'Nasi Goreng Aviary',   32000, 'Tersedia'),
-    (1, 'Spaghetti Carbonara',  38000, 'Tersedia'),
-    (1, 'Chicken Katsu Rice',   35000, 'Tersedia'),
-    (1, 'Beef Burger',          42000, 'Tersedia'),
-    (2, 'Es Kopi Susu',         22000, 'Tersedia'),
-    (2, 'Cappuccino',           25000, 'Tersedia'),
-    (2, 'Lemon Tea',            18000, 'Tersedia'),
-    (2, 'Matcha Latte',         27000, 'Habis'),
-    (3, 'French Fries',         20000, 'Tersedia'),
-    (3, 'Chicken Wings',        28000, 'Tersedia'),
-    (4, 'Chocolate Lava Cake',  30000, 'Tersedia'),
-    (4, 'Pancake Maple',        26000, 'Tersedia');
 
-INSERT INTO meja (nomor_meja, kapasitas, area, status) VALUES
-    ('M01', 2, 'Indoor',  'Aktif'),
-    ('M02', 2, 'Indoor',  'Aktif'),
-    ('M03', 4, 'Indoor',  'Aktif'),
-    ('M04', 4, 'Indoor',  'Aktif'),
-    ('M05', 4, 'Outdoor', 'Aktif'),
-    ('M06', 6, 'Outdoor', 'Aktif'),
-    ('M07', 8, 'VIP',     'Aktif'),
-    ('M08', 10,'VIP',     'Aktif');
+-- COFFEE BASED
+(1, 'Americano Hot', 15000, 'Tersedia'),
+(1, 'Americano Ice', 15000, 'Tersedia'),
+(1, 'Cappuccino Hot', 18000, 'Tersedia'),
+(1, 'Cappuccino Ice', 18000, 'Tersedia'),
+(1, 'Cafe Latte Hot', 18000, 'Tersedia'),
+(1, 'Cafe Latte Ice', 18000, 'Tersedia'),
+(1, 'Mochachino Hot', 18000, 'Tersedia'),
+(1, 'Mochachino Ice', 18000, 'Tersedia'),
+(1, 'Vanilla Latte', 18000, 'Tersedia'),
+(1, 'Caramel Latte', 18000, 'Tersedia'),
+(1, 'Hazelnut Latte', 18000, 'Tersedia'),
+(1, 'Butterscotch Latte', 18000, 'Tersedia'),
+(1, 'Brown Sugar Latte', 18000, 'Tersedia'),
+(1, 'Americano Lemon', 18000, 'Tersedia'),
+
+-- MILK BASED
+(2, 'Matcha Blended Hot', 18000, 'Tersedia'),
+(2, 'Matcha Blended Ice', 18000, 'Tersedia'),
+(2, 'Red Velvet Blended Hot', 18000, 'Tersedia'),
+(2, 'Red Velvet Blended Ice', 18000, 'Tersedia'),
+(2, 'Chocolate Blended Hot', 18000, 'Tersedia'),
+(2, 'Chocolate Blended Ice', 18000, 'Tersedia'),
+(2, 'Taro Blended Hot', 18000, 'Tersedia'),
+(2, 'Taro Blended Ice', 18000, 'Tersedia'),
+(2, 'Avocado Blended Hot', 18000, 'Tersedia'),
+(2, 'Avocado Blended Ice', 18000, 'Tersedia'),
+(2, 'Vanilla Blended Hot', 18000, 'Tersedia'),
+(2, 'Vanilla Blended Ice', 18000, 'Tersedia'),
+(2, 'Macchiato Blended Hot', 18000, 'Tersedia'),
+(2, 'Macchiato Blended Ice', 18000, 'Tersedia'),
+
+-- TEA BASED
+(3, 'Jasmine Tea Hot', 8000, 'Tersedia'),
+(3, 'Jasmine Tea Ice', 8000, 'Tersedia'),
+(3, 'Lemon Tea Hot', 12000, 'Tersedia'),
+(3, 'Lemon Tea Ice', 12000, 'Tersedia'),
+(3, 'Lychee Tea Hot', 12000, 'Tersedia'),
+(3, 'Lychee Tea Ice', 12000, 'Tersedia'),
+(3, 'Thai Tea Hot', 12000, 'Tersedia'),
+(3, 'Thai Tea Ice', 12000, 'Tersedia'),
+
+-- MEALS
+(4, 'Rice Bowl Chicken Teriyaki', 18000, 'Tersedia'),
+(4, 'Rice Bowl Chicken Spicy BBQ', 18000, 'Tersedia'),
+(4, 'Rice Bowl Chicken Lava', 18000, 'Tersedia'),
+(4, 'Rice Bowl Chicken Mentai', 18000, 'Tersedia'),
+(4, 'Rice Bowl Chicken Katsu', 18000, 'Tersedia'),
+
+-- SNACK
+(5, 'Cireng Isi Ayam Pedas', 15000, 'Tersedia'),
+(5, 'Risol Beef Mayo', 15000, 'Tersedia'),
+(5, 'Risol Spicy Mayo', 15000, 'Tersedia'),
+(5, 'Risol Rogut', 15000, 'Tersedia'),
+(5, 'Baso Aci Spicy', 16000, 'Tersedia'),
+(5, 'Baso Aci Ayam Bawang', 16000, 'Tersedia'),
+(5, 'Sausage & French Fries', 16000, 'Tersedia'),
+(5, 'Spicy Chicken Wings', 16000, 'Tersedia'),
+(5, 'Churros', 15000, 'Tersedia'),
+
+-- DIMSUM
+(6, 'Dimsum Ayam', 16000, 'Tersedia'),
+(6, 'Dimsum Nori', 16000, 'Tersedia'),
+(6, 'Dimsum Udang', 16000, 'Tersedia'),
+(6, 'Dimsum Mozarella', 16000, 'Tersedia'),
+(6, 'Lumpia Ayam Goreng', 16000, 'Tersedia'),
+(6, 'Lumpia Udang Goreng', 16000, 'Tersedia'),
+(6, 'Pangsit Ayam Goreng', 16000, 'Tersedia'),
+(6, 'Kumis Naga', 16000, 'Tersedia'),
+(6, 'Ekado', 16000, 'Tersedia'),
+
+-- OTHER
+(7, 'Mineral Water 600ml', 4000, 'Tersedia'),
+(7, 'Telur', 3500, 'Tersedia'),
+(7, 'Nasi', 4000, 'Tersedia');
+
+-- =========================================
+-- MEJA / PILIHAN TEMPAT RESERVASI
+-- =========================================
+
+INSERT INTO meja
+(nomor_meja, jenis_meja, kapasitas, status)
+VALUES
+('MB01', 'Meja Bundar', 2, 'Aktif'),
+('MB02', 'Meja Bundar', 3, 'Aktif'),
+('MB03', 'Meja Bundar', 4, 'Aktif'),
+
+('MP01', 'Meja Panjang', 6, 'Aktif'),
+('MP02', 'Meja Panjang', 8, 'Aktif'),
+('MP03', 'Meja Panjang', 10, 'Aktif'),
+('MP04', 'Meja Panjang', 12, 'Aktif'),
+
+('GZ01', 'Gazebo', 8, 'Aktif'),
+('GZ02', 'Gazebo', 12, 'Aktif'),
+('GZ03', 'Gazebo', 15, 'Aktif');

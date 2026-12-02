@@ -36,16 +36,25 @@ public class ReservasiDAO {
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
-                // 1. Kunci baris meja supaya dua customer tidak bisa booking meja yang sama bersamaan
+                // 1. Kunci baris meja (dan semua meja sejenis kalau blokir per jenis)
+                //    supaya dua customer tidak bisa booking bersamaan
                 int kapasitas;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT kapasitas FROM meja WHERE id_meja = ? AND status = 'Aktif' FOR UPDATE")) {
+                        "SELECT m.kapasitas FROM meja m WHERE m.status = 'Aktif' AND m.id_meja = ? FOR UPDATE")) {
                     ps.setInt(1, idMeja);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
                             throw new IllegalStateException("Meja tidak tersedia.");
                         }
                         kapasitas = rs.getInt(1);
+                    }
+                }
+                if (MejaDAO.BLOKIR_PER_JENIS) {
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "SELECT id_meja FROM meja WHERE jenis_meja = "
+                            + "(SELECT jenis_meja FROM meja WHERE id_meja = ?) FOR UPDATE")) {
+                        ps.setInt(1, idMeja);
+                        ps.executeQuery().close();
                     }
                 }
                 if (jumlahTamu > kapasitas) {
@@ -55,7 +64,7 @@ public class ReservasiDAO {
                 // 2. Cek ulang bentrok jadwal
                 if (!MejaDAO.isTersedia(c, idMeja, tanggal, jam)) {
                     throw new IllegalStateException(
-                            "Maaf, meja tersebut baru saja dipesan orang lain pada jam itu.\n"
+                            "Maaf, jenis meja tersebut baru saja dipesan orang lain pada jam itu.\n"
                             + "Silakan klik \"Cek Meja\" lagi.");
                 }
 
